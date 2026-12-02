@@ -79,7 +79,7 @@ export const BookDetailPage = () => {
           <div className="relative">
             <div className="absolute -top-4 -left-4 w-full h-full border-2 border-dashed border-red-700 z-0"></div>
             <img
-              src={book.cover_url || BOOK_PLACEHOLDER}
+              src={book.cover_url || BOOK_PLACEHOLDER} onError={e => { const img = e.currentTarget; if (!img.src.includes('placehold.co')) img.src = BOOK_PLACEHOLDER }}
               alt={book.title}
               className="w-full h-auto relative z-10 transform rotate-1"
             />

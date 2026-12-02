@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import Papa from 'papaparse'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { NavBar } from '../components/NavBar'
 import { GENRES, CONDITIONS, FORMATS } from '../lib/catalog'
+import { isCzbooks, fromCzbooks, CzbooksOptions } from '../lib/czbooks'
 
 type Table = 'books' | 'merch'
 type Row = Record<string, string>
@@ -146,7 +147,9 @@ const AddBook = ({ session }: { session: Session }) => {
 }
 
 const ImportCsv = ({ session }: { session: Session }) => {
-  const [rows, setRows] = useState<Row[]>([])
+  const [rawRows, setRawRows] = useState<Row[]>([])
+  const [czbooks, setCzbooks] = useState(false)
+  const [cz, setCz] = useState<CzbooksOptions>({ pct: 50, min: 4, condition: 'Good' })
   const [fileName, setFileName] = useState('')
   const [table, setTable] = useState<Table>('books')
   const [progress, setProgress] = useState('')
@@ -161,11 +164,19 @@ const ImportCsv = ({ session }: { session: Session }) => {
       transformHeader: h => h.trim().toLowerCase().replace(/\s+/g, '_'),
       complete: result => {
         setFileName(file.name)
-        setRows(result.data)
+        setRawRows(result.data)
+        setCzbooks(isCzbooks(result.meta.fields))
         setTable(result.meta.fields?.includes('item_id') ? 'merch' : 'books')
       },
     })
   }
+
+  // CZBooks exports are converted in the browser before upload
+  const { rows, skippedCz } = useMemo(() => {
+    if (!czbooks || table !== 'books') return { rows: rawRows, skippedCz: 0 }
+    const r = fromCzbooks(rawRows, cz)
+    return { rows: r.rows, skippedCz: r.skipped }
+  }, [rawRows, czbooks, cz, table])
 
   const missingCols = rows.length ? REQUIRED[table].filter(c => !(c in rows[0])) : []
   const columns = rows.length ? Object.keys(rows[0]) : []
@@ -208,8 +219,31 @@ const ImportCsv = ({ session }: { session: Session }) => {
                 <option value="merch">Merch</option>
               </select>
             </div>
-            <p className="text-gray-400 text-sm pb-2">{fileName}: <span className="text-white">{rows.length}</span> rows</p>
+            <p className="text-gray-400 text-sm pb-2">
+              {fileName}: <span className="text-white">{rawRows.length}</span> rows
+              {czbooks && table === 'books' && <> → <span className="text-white">{rows.length}</span> listings{skippedCz > 0 && `, ${skippedCz} skipped (no title or wishlist)`}</>}
+            </p>
           </div>
+
+          {czbooks && table === 'books' && (
+            <div className="border border-dashed border-red-800 p-4 space-y-4">
+              <p className="text-white text-sm uppercase tracking-wide">CZBooks export detected</p>
+              <p className="text-gray-400 text-xs">
+                Selling price = purchase price x percent, rounded to the nearest $0.50, never below the minimum.
+                Books with no purchase price get the minimum. Duplicate ISBNs become one listing with more copies.
+                Notes and Rating stay private. Re-importing resets prices on matching books.
+              </p>
+              <div className="grid grid-cols-3 gap-4">
+                <div><label className={label}>% of purchase price</label>
+                  <input type="number" min="1" value={cz.pct} onChange={e => setCz({ ...cz, pct: Number(e.target.value) || 0 })} className={field} /></div>
+                <div><label className={label}>Minimum price</label>
+                  <input type="number" min="0" step="0.5" value={cz.min} onChange={e => setCz({ ...cz, min: Number(e.target.value) || 0 })} className={field} /></div>
+                <div><label className={label}>Condition for all</label>
+                  <select value={cz.condition} onChange={e => setCz({ ...cz, condition: e.target.value })} className={field}>
+                    {CONDITIONS.map(c => <option key={c}>{c}</option>)}</select></div>
+              </div>
+            </div>
+          )}
 
           {missingCols.length > 0 && (
             <p className="text-red-500 text-sm uppercase tracking-wide">Missing required columns: {missingCols.join(', ')}</p>
@@ -218,12 +252,12 @@ const ImportCsv = ({ session }: { session: Session }) => {
           <div className="overflow-x-auto border border-red-900">
             <table className="text-xs text-left w-full">
               <thead className="bg-gray-900 text-gray-400 uppercase">
-                <tr>{columns.slice(0, 7).map(c => <th key={c} className="px-2 py-2 whitespace-nowrap">{c}</th>)}</tr>
+                <tr>{(czbooks && table === 'books' ? ['sku', 'title', 'author', 'price', 'format', 'genre', 'description'] : columns.slice(0, 7)).map(c => <th key={c} className="px-2 py-2 whitespace-nowrap">{c}</th>)}</tr>
               </thead>
               <tbody>
                 {rows.slice(0, 5).map((r, i) => (
                   <tr key={i} className="border-t border-gray-800">
-                    {columns.slice(0, 7).map(c => <td key={c} className="px-2 py-1 text-gray-300 max-w-[10rem] truncate">{r[c]}</td>)}
+                    {(czbooks && table === 'books' ? ['sku', 'title', 'author', 'price', 'format', 'genre', 'description'] : columns.slice(0, 7)).map(c => <td key={c} className="px-2 py-1 text-gray-300 max-w-[10rem] truncate">{r[c]}</td>)}
                   </tr>
                 ))}
               </tbody>
@@ -232,7 +266,7 @@ const ImportCsv = ({ session }: { session: Session }) => {
           <p className="text-gray-600 text-xs uppercase tracking-wide">Preview: first 5 rows, first 7 columns</p>
 
           <button onClick={run} disabled={busy || missingCols.length > 0} className={btn}>
-            {busy ? 'Importing...' : `Import ${rows.length} rows`}
+            {busy ? 'Importing...' : `Import ${rows.length} ${czbooks && table === 'books' ? 'books' : 'rows'}`}
           </button>
         </>
       )}

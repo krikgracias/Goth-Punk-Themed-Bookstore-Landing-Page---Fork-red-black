@@ -48,9 +48,10 @@ export interface ProductGroup {
   variants: Product[]
 }
 
-export const GENRES = ['Fiction', 'Horror', 'Thriller', 'Mystery', 'Sci-Fi', 'Fantasy',
-  'Punk History', 'Music History', 'Poetry', 'Biography', 'History', 'Self Help',
-  'Cooking', 'Children', 'Young Adult', 'Other']
+export const GENRES = ['Fiction', 'Classics', 'Literary Fiction', 'Horror', 'Thriller', 'Mystery',
+  'Sci-Fi', 'Fantasy', 'Romance', 'Graphic Novels', 'Punk History', 'Music History', 'Poetry',
+  'Biography', 'Memoir', 'History', 'Philosophy', 'Religion', 'Science', 'Nonfiction', 'Self Help',
+  'Cooking', 'Gardening', 'Children', 'Young Adult', 'Other']
 export const CONDITIONS = ['New', 'Like New', 'Very Good', 'Good', 'Acceptable']
 export const FORMATS = ['Paperback', 'Hardcover', 'Ebook', 'Audiobook']
 export const MERCH_TYPES = ['Shirt', 'Hoodie', 'Sticker', 'Bag', 'Album', 'Patch', 'Pin', 'Mug', 'Zine']
