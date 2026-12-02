@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { serviceClient, send } from './_lib'
+import { serviceClient, send } from './_lib.js'
 
 // POST /api/checkout  { items: [{ kind: 'book' | 'product', id, quantity }] }
 // Prices and stock are read from the database here, never trusted from the browser.

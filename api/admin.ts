@@ -1,4 +1,4 @@
-import { serviceClient, requireAdmin, send } from './_lib'
+import { serviceClient, requireAdmin, send } from './_lib.js'
 
 // POST /api/admin
 //   { action: 'upsert', table: 'books' | 'merch', rows: [...] }   insert or update by sku
