@@ -69,6 +69,7 @@ export function fromCzbooks(rows: Row[], o: CzbooksOptions): { rows: Row[]; skip
       // Open Library cover by ISBN; the site falls back to a placeholder if none exists
       cover_url: isbn ? `https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false` : '',
       quantity: '1',
+      available: 'true',
     })
   }
   return { rows: [...bySku.values()], skipped }

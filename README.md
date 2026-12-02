@@ -30,7 +30,8 @@ Store site: React + Vite + Tailwind, Supabase database, Vercel hosting, Square c
    | `SQUARE_ACCESS_TOKEN` | Square Developer Dashboard > your app > Credentials |
    | `SQUARE_LOCATION_ID` | Square Developer Dashboard > Locations |
    | `SQUARE_ENV` | `sandbox` while testing, `production` when live |
-   | `SITE_URL` | e.g. `https://gutterpunkbooks.com` (where Square sends buyers after paying) |
+   | `SITE_URL` | `https://www.gpbooksandco.com` (where Square sends buyers after paying) |
+   | `SQUARE_WEBHOOK_SIGNATURE_KEY` | Square Developer Console > Webhooks > your subscription |
 
 4. **Load inventory.** Go to `/admin` > Import CSV and upload `data/demo/demo_books.csv`, then `data/demo/demo_merch.csv`.
 
@@ -48,10 +49,20 @@ Rows are matched by `sku`. Re-uploading a file updates existing rows and adds ne
 
 Allowed genres, conditions and formats are in `src/lib/catalog.ts`.
 
-## Checkout
+## Checkout and orders
 
 `/api/checkout` reads prices and stock from the database (never from the browser) and creates a Square-hosted payment link. Square handles card entry, shipping address, and receipts.
-Not yet automated: lowering stock after a sale. Until a Square webhook is added, adjust `quantity` by re-importing or editing in Supabase.
+
+When a payment completes, Square calls `/api/square-webhook`. It records the order in the `orders` table and lowers `quantity` on each book or merch variant. Books that hit 0 are hidden automatically. Orders show in `/admin` > Orders, with a "Mark shipped" button.
+
+Setup (once per environment, sandbox first):
+1. Run `supabase/migrations/002_orders.sql` in the Supabase SQL Editor.
+2. Square Developer Console > your app > Webhooks > Subscriptions > Add subscription.
+   URL: `https://www.gpbooksandco.com/api/square-webhook`. Events: `payment.created`, `payment.updated`.
+3. Copy the subscription's Signature key into Vercel as `SQUARE_WEBHOOK_SIGNATURE_KEY` (Secret), then redeploy.
+
+The URL in step 2 must match `SITE_URL` + `/api/square-webhook` exactly, or signatures fail.
+Preview deployments are behind Vercel login, so Square can only reach the production domain.
 
 ## Local dev
 

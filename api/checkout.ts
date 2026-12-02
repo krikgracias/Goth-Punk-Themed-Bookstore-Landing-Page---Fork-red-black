@@ -48,10 +48,12 @@ export default async function handler(req: any, res: any) {
       name: name.slice(0, 255),
       quantity: String(qty),
       base_price_money: { amount: Math.round(Number(row.price) * 100), currency: 'USD' },
+      // Read back by /api/square-webhook to lower stock after payment
+      metadata: { kind: item.kind, id: item.id },
     })
   }
 
-  const origin = process.env.SITE_URL || `https://${req.headers.host}`
+  const origin = (process.env.SITE_URL || `https://${req.headers.host}`).trim().replace(/\/+$/, '')
   const sq = await fetch(`${host}/v2/online-checkout/payment-links`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
