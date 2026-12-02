@@ -3,9 +3,12 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js'
 // Server-only helpers. Files starting with "_" are not exposed as routes by Vercel.
 
 export function serviceClient(): SupabaseClient {
-  const url = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY
-  if (!url || !key) throw new Error('SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY not set')
+  const url = (process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || '').trim()
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || '').trim()
+  const missing = [!url && 'VITE_SUPABASE_URL', !key && 'SUPABASE_SERVICE_ROLE_KEY'].filter(Boolean)
+  if (missing.length) {
+    throw new Error(`Missing in this deployment (${process.env.VERCEL_ENV || 'unknown'}): ${missing.join(', ')}`)
+  }
   return createClient(url, key, { auth: { persistSession: false } })
 }
 
