@@ -31,3 +31,9 @@ export function send(res: any, status: number, body: unknown) {
   res.status(status).setHeader('Content-Type', 'application/json')
   res.end(JSON.stringify(body))
 }
+
+export function squareHost() {
+  return process.env.SQUARE_ENV === 'production'
+    ? 'https://connect.squareup.com'
+    : 'https://connect.squareupsandbox.com'
+}

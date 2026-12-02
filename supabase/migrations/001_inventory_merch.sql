@@ -1,4 +1,4 @@
--- Gutter Punk Books & Co: inventory, merch, and security lockdown
+-- Gutterpunk Books & Co: inventory, merch, and security lockdown
 -- Run once in Supabase: Dashboard > SQL Editor > New query > paste > Run.
 -- Safe to re-run.
 

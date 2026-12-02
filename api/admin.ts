@@ -87,5 +87,19 @@ export default async function handler(req: any, res: any) {
     return send(res, 200, { saved })
   }
 
+  if (body.action === 'listOrders') {
+    const { data, error } = await db.from('orders')
+      .select('*').order('created_at', { ascending: false }).limit(200)
+    if (error) return send(res, 500, { error: error.message })
+    return send(res, 200, { orders: data })
+  }
+
+  if (body.action === 'setFulfilled') {
+    if (!body.id) return send(res, 400, { error: 'missing id' })
+    const { error } = await db.from('orders').update({ fulfilled: !!body.fulfilled }).eq('id', body.id)
+    if (error) return send(res, 500, { error: error.message })
+    return send(res, 200, { ok: true })
+  }
+
   return send(res, 400, { error: 'unknown action' })
 }

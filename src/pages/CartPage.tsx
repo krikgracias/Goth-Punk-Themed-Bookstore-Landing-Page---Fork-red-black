@@ -4,7 +4,7 @@ import { useCart } from '../context/CartContext'
 import { NavBar } from '../components/NavBar'
 import { Footer } from '../components/Footer'
 import { TrashIcon } from 'lucide-react'
-import { money } from '../lib/catalog'
+import { money, BOOK_PLACEHOLDER } from '../lib/catalog'
 
 export const CartPage = () => {
   const [params] = useSearchParams()
@@ -84,7 +84,7 @@ export const CartPage = () => {
             <div className="space-y-4 mb-8">
               {items.map(item => (
                 <div key={item.key} className="flex gap-4 bg-gray-900 border border-red-900 p-4 items-center">
-                  <img src={item.image} alt={item.title} className="w-16 h-20 object-cover flex-shrink-0" />
+                  <img src={item.image} onError={e => { const img = e.currentTarget; if (!img.src.includes('placehold.co')) img.src = BOOK_PLACEHOLDER }} alt={item.title} className="w-16 h-20 object-cover flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <h3 className="text-white font-bold uppercase tracking-wide text-sm line-clamp-1">{item.title}</h3>
                     <p className="text-gray-400 text-xs mb-2">{item.subtitle}</p>

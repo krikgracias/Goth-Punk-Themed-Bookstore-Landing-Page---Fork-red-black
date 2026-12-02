@@ -29,6 +29,7 @@ export const BookCard = ({ book, showNote }: BookCardProps) => {
           src={cover}
           alt={`Cover of ${book.title} by ${book.author}`}
           loading="lazy"
+          onError={e => { const img = e.currentTarget; if (!img.src.includes('placehold.co')) img.src = BOOK_PLACEHOLDER }}
           className="w-full h-64 object-contain transition-transform duration-500 group-hover:scale-105"
         />
         <div className="absolute top-0 left-0 w-8 h-8 bg-gray-300 opacity-30 transform rotate-45 translate-x-[-50%] translate-y-[-50%]"></div>
