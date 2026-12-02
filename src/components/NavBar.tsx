@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { BookOpenIcon, MenuIcon, XIcon, ShoppingCartIcon, SearchIcon, Skull } from 'lucide-react'
 import { useCart } from '../context/CartContext'
-import { Link } from 'react-router-dom'
 import { useNavigate } from 'react-router-dom'
 
 export const NavBar = () => {
@@ -30,12 +29,14 @@ const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
           </span>
           <BookOpenIcon className="h-8 w-8 text-red-500 mr-2" />
         </a>
-        <div className="hidden md:flex items-center space-x-8">
+        <div className="hidden lg:flex items-center space-x-6">
           <a href="/" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Home</a>
           <a href="/books" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Books</a>
-          <a href="#" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Zines</a>
-          <a href="#" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Shows</a>
-          <a href="#" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Manifesto</a>
+          <a href="/books?sort=newest" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">New</a>
+          <a href="/#staff-picks" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Staff Picks</a>
+          <a href="/merch" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Merch</a>
+          <a href="/merch?type=Zine" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Zines</a>
+          <a href="/#manifesto" className="hover:text-red-400 transition-colors font-medium uppercase tracking-wide text-sm border-b border-dashed border-red-800 pb-1">Manifesto</a>
         </div>
         <div className="flex items-center space-x-4">
         
@@ -64,19 +65,21 @@ const handleSearch = (e: React.KeyboardEvent<HTMLInputElement>) => {
               </span>
             )}
           </a>
-          <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
+          <button className="lg:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
             {isMenuOpen ? <XIcon className="h-6 w-6" /> : <MenuIcon className="h-6 w-6" />}
           </button>
         </div>
       </div>
       {isMenuOpen && (
-        <div className="md:hidden bg-gray-900 border-t border-red-900 mt-2">
+        <div className="lg:hidden bg-gray-900 border-t border-red-900 mt-2">
           <div className="px-2 pt-2 pb-3 space-y-1">
             <a href="/" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Home</a>
             <a href="/books" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Books</a>
-            <a href="#" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Zines</a>
-            <a href="#" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Shows</a>
-            <a href="#" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Manifesto</a>
+            <a href="/books?sort=newest" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">New</a>
+            <a href="/#staff-picks" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Staff Picks</a>
+            <a href="/merch" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Merch</a>
+            <a href="/merch?type=Zine" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Zines</a>
+            <a href="/#manifesto" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Manifesto</a>
             <a href="/cart" className="block px-3 py-2 text-white font-medium uppercase tracking-wide text-sm hover:bg-red-900 rounded">Cart ({count})</a>
           </div>
         </div>

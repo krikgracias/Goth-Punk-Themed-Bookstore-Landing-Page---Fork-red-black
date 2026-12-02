@@ -1,5 +1,4 @@
-import React from 'react';
-import { ScissorsIcon, Skull, HandMetal } from 'lucide-react';
+import { HandMetal } from 'lucide-react';
 export const Hero = () => {
   return <section className="relative bg-gradient-to-b from-black to-gray-900 py-20 px-4">
       <div className="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')] bg-cover bg-center"></div>
@@ -43,9 +42,9 @@ export const Hero = () => {
 <a href="/books" className="bg-red-700 hover:bg-red-600 text-white px-8 py-3 uppercase tracking-widest font-bold text-sm transition-colors border border-red-500 transform -rotate-1 inline-block">
   BROWSE THE CHAOS
 </a>
-            <button className="bg-transparent hover:bg-gray-800 text-white px-8 py-3 uppercase tracking-widest font-bold text-sm transition-colors border border-dashed border-red-600 transform rotate-1">
-              JOIN OUR SCENE
-            </button>
+            <a href="/merch" className="bg-transparent hover:bg-gray-800 text-white px-8 py-3 uppercase tracking-widest font-bold text-sm transition-colors border border-dashed border-red-600 transform rotate-1 inline-block">
+              RAID THE MERCH TABLE
+            </a>
           </div>
         </div>
       </div>

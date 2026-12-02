@@ -1,7 +1,7 @@
 import React, { memo } from 'react';
 import { BookOpenIcon, UsersIcon, MusicIcon, ScissorsIcon } from 'lucide-react';
 export const About = () => {
-  return <section className="py-16 px-4 bg-black relative">
+  return <section id="manifesto" className="py-16 px-4 bg-black relative">
       <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-red-900 via-red-600 to-red-900"></div>
       {/* Texture overlay */}
       <div className="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/worn-dots.png')] bg-repeat"></div>

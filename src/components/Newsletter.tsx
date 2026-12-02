@@ -17,7 +17,7 @@ export const Newsletter = () => {
   }
 
   return (
-    <section className="py-16 px-4 bg-gradient-to-b from-gray-950 to-black relative">
+    <section id="newsletter" className="py-16 px-4 bg-gradient-to-b from-gray-950 to-black relative">
       <div className="absolute inset-0 opacity-15 bg-[url('https://images.unsplash.com/photo-1614850715649-1d0106293bd1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1170&q=80')] bg-cover bg-center"></div>
       <div className="absolute inset-0 opacity-30 bg-[url('https://www.transparenttextures.com/patterns/black-thread-light.png')] bg-repeat mix-blend-multiply"></div>
       <div className="max-w-3xl mx-auto text-center relative z-10">
@@ -61,7 +61,7 @@ export const Newsletter = () => {
             </div>
             {status === 'error' && (
               <p className="text-red-500 text-xs mt-4 uppercase tracking-wide">
-                Something went wrong — that email may already be subscribed.
+                Something went wrong. That email may already be subscribed.
               </p>
             )}
             <p className="text-gray-500 text-xs mt-4">
