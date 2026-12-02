@@ -5,7 +5,7 @@ export type CartKind = 'book' | 'product'
 export interface CartItem {
   key: string          // `${kind}:${id}`
   kind: CartKind
-  id: string           // books.id or products.id
+  id: string           // books.id or merch.id
   title: string
   subtitle: string     // author, or variant / type for merch
   price: number

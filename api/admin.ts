@@ -1,16 +1,16 @@
 import { serviceClient, requireAdmin, send } from './_lib'
 
 // POST /api/admin
-//   { action: 'upsert', table: 'books' | 'products', rows: [...] }   insert or update by sku
+//   { action: 'upsert', table: 'books' | 'merch', rows: [...] }   insert or update by sku
 //   { action: 'setCovers', updates: [{ id, cover_url }] }            bulk cover fix
 
 const BOOK_FIELDS = ['sku', 'isbn', 'title', 'author', 'price', 'condition', 'format', 'genre',
   'description', 'cover_url', 'featured', 'staff_note', 'quantity', 'date_added', 'available']
-const PRODUCT_FIELDS = ['item_id', 'sku', 'name', 'variant', 'type', 'artist', 'format',
+const MERCH_FIELDS = ['item_id', 'sku', 'name', 'variant', 'type', 'artist', 'format',
   'description', 'price', 'quantity', 'image_url', 'featured', 'date_added', 'available']
 const REQUIRED: Record<string, string[]> = {
   books: ['sku', 'title', 'author', 'price'],
-  products: ['item_id', 'sku', 'name', 'type', 'price'],
+  merch: ['item_id', 'sku', 'name', 'type', 'price'],
 }
 const MAX_ROWS = 1000
 
@@ -55,11 +55,11 @@ export default async function handler(req: any, res: any) {
 
   if (body.action === 'upsert') {
     const table = body.table
-    if (table !== 'books' && table !== 'products') return send(res, 400, { error: 'bad table' })
+    if (table !== 'books' && table !== 'merch') return send(res, 400, { error: 'bad table' })
     const rows: Record<string, unknown>[] = Array.isArray(body.rows) ? body.rows : []
     if (!rows.length || rows.length > MAX_ROWS) return send(res, 400, { error: `send 1-${MAX_ROWS} rows` })
 
-    const fields = table === 'books' ? BOOK_FIELDS : PRODUCT_FIELDS
+    const fields = table === 'books' ? BOOK_FIELDS : MERCH_FIELDS
     const good: Record<string, unknown>[] = []
     const errors: { row: number; sku: unknown; error: string }[] = []
     rows.forEach((r, i) => {

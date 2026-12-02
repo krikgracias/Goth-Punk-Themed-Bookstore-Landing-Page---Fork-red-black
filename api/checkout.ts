@@ -28,7 +28,7 @@ export default async function handler(req: any, res: any) {
       ? db.from('books').select('id, title, author, price, quantity, available').in('id', bookIds)
       : Promise.resolve({ data: [] as any[], error: null }),
     productIds.length
-      ? db.from('products').select('id, name, variant, price, quantity, available').in('id', productIds)
+      ? db.from('merch').select('id, name, variant, price, quantity, available').in('id', productIds)
       : Promise.resolve({ data: [] as any[], error: null }),
   ])
   if (books.error || products.error) return send(res, 500, { error: 'Could not load cart items.' })

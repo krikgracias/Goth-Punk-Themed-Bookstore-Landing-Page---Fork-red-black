@@ -10,7 +10,7 @@ export const MerchStrip = () => {
   useEffect(() => {
     const load = async () => {
       const { data } = await supabase
-        .from('products')
+        .from('merch')
         .select('*')
         .eq('available', true)
         .order('item_id')

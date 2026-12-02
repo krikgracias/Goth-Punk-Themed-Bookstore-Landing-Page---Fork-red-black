@@ -16,7 +16,7 @@ Store site: React + Vite + Tailwind, Supabase database, Vercel hosting, Square c
 ## One-time setup
 
 1. **Database.** Supabase > SQL Editor > paste `supabase/migrations/001_inventory_merch.sql` > Run.
-   Adds the new book columns and the `products` table, and locks the tables so the public key can only read inventory and sign up for the newsletter.
+   Adds the new book columns and the `merch` table, and locks the tables so the public key can only read inventory and sign up for the newsletter.
 2. **Admin login.** Supabase > Authentication > Users > Add user (email + password).
    Then Authentication > Sign In / Providers: turn off "Allow new users to sign up".
 3. **Vercel environment variables** (Project > Settings > Environment Variables). See `.env.example`.

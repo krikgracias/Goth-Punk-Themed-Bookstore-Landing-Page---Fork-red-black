@@ -5,7 +5,7 @@ import { supabase } from '../lib/supabase'
 import { NavBar } from '../components/NavBar'
 import { GENRES, CONDITIONS, FORMATS } from '../lib/catalog'
 
-type Table = 'books' | 'products'
+type Table = 'books' | 'merch'
 type Row = Record<string, string>
 
 const field = 'w-full bg-gray-900 border border-red-900 text-white py-2 px-3 text-sm focus:outline-none focus:border-red-500 rounded-none'
@@ -15,7 +15,7 @@ const btnAlt = 'w-full bg-gray-800 hover:bg-gray-700 text-white py-3 uppercase t
 const CHUNK = 500
 const REQUIRED: Record<Table, string[]> = {
   books: ['sku', 'title', 'author', 'price'],
-  products: ['item_id', 'sku', 'name', 'type', 'price'],
+  merch: ['item_id', 'sku', 'name', 'type', 'price'],
 }
 
 // Calls the server-side admin API with the signed-in user's token
@@ -162,7 +162,7 @@ const ImportCsv = ({ session }: { session: Session }) => {
       complete: result => {
         setFileName(file.name)
         setRows(result.data)
-        setTable(result.meta.fields?.includes('item_id') ? 'products' : 'books')
+        setTable(result.meta.fields?.includes('item_id') ? 'merch' : 'books')
       },
     })
   }
@@ -205,7 +205,7 @@ const ImportCsv = ({ session }: { session: Session }) => {
               <label className={label}>Import into</label>
               <select value={table} onChange={e => setTable(e.target.value as Table)} className={field}>
                 <option value="books">Books</option>
-                <option value="products">Merch</option>
+                <option value="merch">Merch</option>
               </select>
             </div>
             <p className="text-gray-400 text-sm pb-2">{fileName}: <span className="text-white">{rows.length}</span> rows</p>
