@@ -1,41 +1,31 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { NavBar } from '../components/NavBar'
 import { Footer } from '../components/Footer'
 import { ArrowLeftIcon } from 'lucide-react'
 import { useCart } from '../context/CartContext'
-import { Link } from 'react-router-dom'
-
-interface Book {
-  id: string
-  title: string
-  author: string
-  price: number
-  cover_url: string | null
-  condition: string
-  format: string
-  genre: string | null
-  description: string | null
-  isbn: string | null
-}
+import { Book, BOOK_PLACEHOLDER, money } from '../lib/catalog'
 
 export const BookDetailPage = () => {
   const { id } = useParams()
   const [book, setBook] = useState<Book | null>(null)
   const [loading, setLoading] = useState(true)
-  const { addItem, items } = useCart()
+  const { addItem, has } = useCart()
 
-  const inCart = book ? items.some(i => i.id === book.id) : false
+  const inCart = book ? has('book', book.id) : false
+  const stock = book?.quantity ?? 1
 
   const handleAddToCart = () => {
     if (!book) return
     addItem({
+      kind: 'book',
       id: book.id,
       title: book.title,
-      author: book.author,
+      subtitle: book.author,
       price: book.price,
-      coverImage: book.cover_url || 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=400'
+      image: book.cover_url || BOOK_PLACEHOLDER,
+      max: stock,
     })
   }
 
@@ -45,8 +35,8 @@ export const BookDetailPage = () => {
         .from('books')
         .select('*')
         .eq('id', id)
-        .single()
-      if (!error && data) setBook(data)
+        .maybeSingle()
+      if (!error && data) setBook(data as Book)
       setLoading(false)
     }
     fetchBook()
@@ -89,7 +79,7 @@ export const BookDetailPage = () => {
           <div className="relative">
             <div className="absolute -top-4 -left-4 w-full h-full border-2 border-dashed border-red-700 z-0"></div>
             <img
-              src={book.cover_url || 'https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=600'}
+              src={book.cover_url || BOOK_PLACEHOLDER}
               alt={book.title}
               className="w-full h-auto relative z-10 transform rotate-1"
             />
@@ -115,6 +105,11 @@ export const BookDetailPage = () => {
               {book.title}
             </h1>
             <p className="text-gray-400 text-lg mb-6">{book.author}</p>
+            {book.staff_note && (
+              <p className="text-gray-200 italic border-l-2 border-red-600 pl-4 mb-6">
+                {book.staff_note}
+              </p>
+            )}
             {book.description && (
               <p className="text-gray-300 leading-relaxed mb-8">
                 {book.description}
@@ -123,10 +118,10 @@ export const BookDetailPage = () => {
             <div className="border-t border-red-900 pt-6 mb-8">
               <div className="flex items-center justify-between">
                 <span className="text-3xl font-bold text-red-400">
-                  ${book.price.toFixed(2)}
+                  {money(book.price)}
                 </span>
                 <span className="text-gray-500 text-sm uppercase tracking-wide">
-                  1 copy available
+                  {stock} {stock === 1 ? 'copy' : 'copies'} available
                 </span>
               </div>
             </div>
@@ -143,7 +138,7 @@ export const BookDetailPage = () => {
               {inCart ? 'Added to Cart' : 'Add to Cart'}
             </button>
             <p className="text-gray-600 text-xs text-center mt-3 uppercase tracking-wide">
-              Payment coming soon — reserve your copy today
+              Secure checkout by Square
             </p>
           </div>
         </div>

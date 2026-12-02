@@ -1,61 +1,63 @@
-import React from 'react';
+import { useEffect, useState } from 'react'
+import { supabase } from '../lib/supabase'
+import { GENRES } from '../lib/catalog'
+
+// "Browse the Chaos": one tile per genre that actually has books, with live counts.
 export const Categories = () => {
-  const categories = [{
-    id: 1,
-    name: 'Emo Poetry',
-    image: 'https://c4.wallpaperflare.com/wallpaper/467/178/350/emo-pictures-wallpaper-preview.jpg',
-    count: 76
-  }, {
-    id: 2,
-    name: 'Punk History',
-    image: 'https://images.unsplash.com/photo-1571816119607-57e48af1caa9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80',
-    count: 53
-  }, {
-    id: 3,
-    name: 'DIY Zines',
-    image: 'https://images.unsplash.com/photo-1519682337058-a94d519337bc?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1170&q=80',
-    count: 91
-  }, {
-    id: 4,
-    name: 'Riot Grrrl',
-    image: 'https://images.unsplash.com/photo-1485846147915-69f12fbd03b9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=687&q=80',
-    count: 124
-  }];
-  return <section className="py-16 px-4 bg-gray-950 relative">
-      {/* Distressed background texture */}
+  const [counts, setCounts] = useState<{ genre: string; count: number }[] | null>(null)
+
+  useEffect(() => {
+    const load = async () => {
+      const results = await Promise.all(
+        GENRES.map(async genre => {
+          const { count } = await supabase
+            .from('books')
+            .select('id', { count: 'exact', head: true })
+            .eq('available', true)
+            .eq('genre', genre)
+          return { genre, count: count ?? 0 }
+        })
+      )
+      setCounts(results.filter(r => r.count > 0).sort((a, b) => b.count - a.count))
+    }
+    load()
+  }, [])
+
+  return (
+    <section id="browse" className="py-16 px-4 bg-black relative">
       <div className="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/scratches.png')] bg-repeat"></div>
-      {/* Tartan pattern overlay */}
       <div className="absolute inset-0 opacity-5 bg-[url('https://www.transparenttextures.com/patterns/plaid.png')] bg-repeat"></div>
       <div className="max-w-7xl mx-auto relative">
         <h2 className="text-3xl font-bold text-white text-center mb-12 uppercase tracking-widest">
-          <span className="border-b-2 border-red-500 pb-1 inline-block transform -rotate-1">
-            EXPLORE
-          </span>{' '}
-          <span className="inline-block transform rotate-1">
-            THE UNDERGROUND
-          </span>
+          <span className="border-b-2 border-red-500 pb-1 inline-block transform -rotate-1">BROWSE</span>{' '}
+          <span className="inline-block transform rotate-1">THE CHAOS</span>
         </h2>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          {categories.map(category => <div key={category.id} className="group relative overflow-hidden transform hover:rotate-1 transition-transform duration-300">
-              <div className="aspect-square overflow-hidden border-2 border-dashed border-red-800">
-                <img src={category.image} alt={category.name} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110 filter saturate-150 contrast-125" />
-              </div>
-              {/* Overlay with texture */}
-              <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent opacity-70"></div>
-              <div className="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/dark-leather.png')] bg-repeat mix-blend-multiply"></div>
-              <div className="absolute bottom-0 left-0 right-0 p-6">
-                <h3 className="text-xl font-bold text-white mb-1 uppercase tracking-wide">
-                  {category.name}
+        {counts === null ? (
+          <div className="text-gray-500 uppercase tracking-widest text-sm text-center py-12">Loading...</div>
+        ) : counts.length === 0 ? (
+          <div className="text-gray-600 uppercase tracking-widest text-sm text-center py-12">Shelves are empty. For now.</div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+            {counts.map(({ genre, count }, i) => (
+              <a
+                key={genre}
+                href={`/books?genre=${encodeURIComponent(genre)}`}
+                className={`group relative block bg-gray-900 border-2 border-dashed border-red-800 hover:border-red-500 hover:bg-red-950 p-6 transition-all duration-300 ${i % 2 ? 'rotate-1' : '-rotate-1'} hover:rotate-0`}
+              >
+                <h3 className="text-xl md:text-2xl font-bold text-white uppercase tracking-wide mb-2 group-hover:text-red-300">
+                  {genre}
                 </h3>
-                <p className="text-red-300 text-sm">{category.count} Titles</p>
-              </div>
-              <div className="absolute inset-0 flex items-center justify-center bg-red-900 bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 opacity-0 group-hover:opacity-100">
-                <button className="bg-black text-white px-6 py-2 uppercase font-bold tracking-wider text-sm border border-red-500 transform -rotate-2 hover:rotate-0 transition-transform">
-                  DIVE IN
-                </button>
-              </div>
-            </div>)}
-        </div>
+                <p className="text-red-400 text-sm uppercase tracking-wider">
+                  {count} {count === 1 ? 'title' : 'titles'}
+                </p>
+                <span className="absolute bottom-3 right-4 text-red-600 text-xs uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">
+                  Dive in
+                </span>
+              </a>
+            ))}
+          </div>
+        )}
       </div>
-    </section>;
-};
+    </section>
+  )
+}
