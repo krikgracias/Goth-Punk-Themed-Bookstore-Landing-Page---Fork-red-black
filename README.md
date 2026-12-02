@@ -1,4 +1,4 @@
-# Gutter Punk Books & Co
+# Gutterpunk Books & Co
 
 Store site: React + Vite + Tailwind, Supabase database, Vercel hosting, Square checkout.
 

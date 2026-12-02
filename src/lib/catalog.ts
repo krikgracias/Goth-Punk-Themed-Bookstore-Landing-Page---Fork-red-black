@@ -57,7 +57,7 @@ export const FORMATS = ['Paperback', 'Hardcover', 'Ebook', 'Audiobook']
 export const MERCH_TYPES = ['Shirt', 'Hoodie', 'Sticker', 'Bag', 'Album', 'Patch', 'Pin', 'Mug', 'Zine']
 
 export const BOOK_PLACEHOLDER = 'https://placehold.co/600x800/0a0a0a/dc2626/png?font=oswald&text=No+Cover'
-export const MERCH_PLACEHOLDER = 'https://placehold.co/800x800/0a0a0a/dc2626/png?font=oswald&text=Gutter+Punk'
+export const MERCH_PLACEHOLDER = 'https://placehold.co/800x800/0a0a0a/dc2626/png?font=oswald&text=Gutterpunk'
 
 // Books added within this many days get the "Fresh Cut" badge
 export const NEW_ARRIVAL_DAYS = 30
